@@ -1,0 +1,350 @@
+{
+  "raw_audit": {
+    "n_rows": 481,
+    "n_cols": 21,
+    "exact_duplicate_rows": 0,
+    "content_duplicate_rows_excl_timestamp": 0,
+    "duplicate_timestamps_distinct_users": 1,
+    "missing_or_literal_na_organization_only": 30,
+    "missing_or_literal_na_organization_any": 35,
+    "organization_typo_goverment_count": 10,
+    "non_integer_age_values": [
+      26.7
+    ],
+    "implausible_age_row_indices": [
+      256
+    ],
+    "non_standard_gender_counts": {
+      "Nonbinary": 1,
+      "Non-binary": 1,
+      "NB": 1,
+      "unsure": 1,
+      "Trans": 1,
+      "Non binary": 1,
+      "There are others???": 1
+    },
+    "inconsistent_uses_sm_no_with_platforms": 3,
+    "straight_lining_row_indices": [
+      9,
+      14,
+      71,
+      213,
+      238,
+      319,
+      334,
+      367,
+      404,
+      460
+    ]
+  },
+  "cleaned_shape": {
+    "rows": 481,
+    "cols": 37
+  },
+  "missing_after_cleaning": {
+    "age": 1,
+    "organization_type": 30,
+    "primary_organization": 30
+  },
+  "target_distribution": {
+    "threshold": 3.5,
+    "high_fatigue_count": 231,
+    "high_fatigue_pct": 48.02,
+    "low_moderate_count": 250,
+    "low_moderate_pct": 51.98
+  },
+  "descriptive_stats": {
+    "age": {
+      "count": 480.0,
+      "mean": 26.002,
+      "std": 9.472,
+      "min": 13.0,
+      "50%": 22.0,
+      "max": 69.0
+    },
+    "daily_usage_hours": {
+      "count": 481.0,
+      "mean": 3.529,
+      "std": 1.755,
+      "min": 0.5,
+      "50%": 3.5,
+      "max": 6.0
+    },
+    "platform_count": {
+      "count": 481.0,
+      "mean": 4.268,
+      "std": 1.972,
+      "min": 1.0,
+      "50%": 4.0,
+      "max": 9.0
+    },
+    "purposeless_use": {
+      "count": 481.0,
+      "mean": 3.553,
+      "std": 1.096,
+      "min": 1.0,
+      "50%": 4.0,
+      "max": 5.0
+    },
+    "distracted_while_busy": {
+      "count": 481.0,
+      "mean": 3.32,
+      "std": 1.328,
+      "min": 1.0,
+      "50%": 3.0,
+      "max": 5.0
+    },
+    "restless_without_sm": {
+      "count": 481.0,
+      "mean": 2.588,
+      "std": 1.257,
+      "min": 1.0,
+      "50%": 2.0,
+      "max": 5.0
+    },
+    "social_comparison_freq": {
+      "count": 481.0,
+      "mean": 2.832,
+      "std": 1.408,
+      "min": 1.0,
+      "50%": 3.0,
+      "max": 5.0
+    },
+    "social_comparison_feeling": {
+      "count": 481.0,
+      "mean": 2.775,
+      "std": 1.056,
+      "min": 1.0,
+      "50%": 3.0,
+      "max": 5.0
+    },
+    "validation_seeking": {
+      "count": 481.0,
+      "mean": 2.455,
+      "std": 1.248,
+      "min": 1.0,
+      "50%": 2.0,
+      "max": 5.0
+    },
+    "easily_distracted": {
+      "count": 481.0,
+      "mean": 3.349,
+      "std": 1.176,
+      "min": 1.0,
+      "50%": 3.0,
+      "max": 5.0
+    },
+    "bothered_by_worries": {
+      "count": 481.0,
+      "mean": 3.559,
+      "std": 1.283,
+      "min": 1.0,
+      "50%": 4.0,
+      "max": 5.0
+    },
+    "concentration_difficulty": {
+      "count": 481.0,
+      "mean": 3.245,
+      "std": 1.347,
+      "min": 1.0,
+      "50%": 3.0,
+      "max": 5.0
+    },
+    "depressed_or_down": {
+      "count": 481.0,
+      "mean": 3.256,
+      "std": 1.313,
+      "min": 1.0,
+      "50%": 3.0,
+      "max": 5.0
+    },
+    "interest_fluctuation": {
+      "count": 481.0,
+      "mean": 3.17,
+      "std": 1.257,
+      "min": 1.0,
+      "50%": 3.0,
+      "max": 5.0
+    },
+    "sleep_issues": {
+      "count": 481.0,
+      "mean": 3.202,
+      "std": 1.462,
+      "min": 1.0,
+      "50%": 3.0,
+      "max": 5.0
+    },
+    "digital_fatigue_score": {
+      "count": 481.0,
+      "mean": 3.297,
+      "std": 0.959,
+      "min": 1.0,
+      "50%": 3.333,
+      "max": 5.0
+    }
+  },
+  "statistical_tests": {
+    "cronbach_alpha_outcome_6items": 0.8271,
+    "cronbach_alpha_habit_5items_excl_q16": 0.6989,
+    "kruskal_usage_vs_fatigue": {
+      "H_stat": 81.355,
+      "p_value": 4.3684467344385946e-16
+    },
+    "kruskal_occupation_vs_fatigue": {
+      "H_stat": 50.881,
+      "p_value": 5.1867873413066524e-11
+    },
+    "spearman_vs_fatigue": {
+      "age": {
+        "rho": -0.2692,
+        "p_value": 2.0533337174623327e-09
+      },
+      "daily_usage_hours": {
+        "rho": 0.3795,
+        "p_value": 6.3470259940703235e-18
+      },
+      "platform_count": {
+        "rho": 0.2238,
+        "p_value": 7.136633577368797e-07
+      },
+      "purposeless_use": {
+        "rho": 0.3823,
+        "p_value": 3.4690357731842473e-18
+      },
+      "distracted_while_busy": {
+        "rho": 0.5362,
+        "p_value": 3.7036589428122575e-37
+      },
+      "restless_without_sm": {
+        "rho": 0.4781,
+        "p_value": 7.664912829546595e-29
+      },
+      "social_comparison_freq": {
+        "rho": 0.4577,
+        "p_value": 2.7968698381301784e-26
+      },
+      "social_comparison_feeling": {
+        "rho": 0.0001,
+        "p_value": 0.9988076784281912
+      },
+      "validation_seeking": {
+        "rho": 0.2767,
+        "p_value": 6.651034424497498e-10
+      }
+    },
+    "platform_effects": {
+      "YouTube": {
+        "user_count": 412,
+        "user_pct": 85.7,
+        "mean_fatigue_users": 3.311,
+        "mean_fatigue_non_users": 3.21,
+        "fatigue_diff": 0.101,
+        "fatigue_p_value": 0.49209790270091736,
+        "mean_sleep_users": 3.218,
+        "mean_sleep_non_users": 3.101,
+        "sleep_p_value": 0.5504687248111544
+      },
+      "Facebook": {
+        "user_count": 407,
+        "user_pct": 84.6,
+        "mean_fatigue_users": 3.331,
+        "mean_fatigue_non_users": 3.108,
+        "fatigue_diff": 0.223,
+        "fatigue_p_value": 0.04684461211426133,
+        "mean_sleep_users": 3.253,
+        "mean_sleep_non_users": 2.919,
+        "sleep_p_value": 0.08028536715532847
+      },
+      "Instagram": {
+        "user_count": 359,
+        "user_pct": 74.6,
+        "mean_fatigue_users": 3.431,
+        "mean_fatigue_non_users": 2.902,
+        "fatigue_diff": 0.53,
+        "fatigue_p_value": 1.134411307815199e-06,
+        "mean_sleep_users": 3.298,
+        "mean_sleep_non_users": 2.918,
+        "sleep_p_value": 0.012019856201859807
+      },
+      "Discord": {
+        "user_count": 198,
+        "user_pct": 41.2,
+        "mean_fatigue_users": 3.439,
+        "mean_fatigue_non_users": 3.198,
+        "fatigue_diff": 0.241,
+        "fatigue_p_value": 0.015173171117510539,
+        "mean_sleep_users": 3.404,
+        "mean_sleep_non_users": 3.06,
+        "sleep_p_value": 0.010514446045960468
+      },
+      "Snapchat": {
+        "user_count": 181,
+        "user_pct": 37.6,
+        "mean_fatigue_users": 3.565,
+        "mean_fatigue_non_users": 3.135,
+        "fatigue_diff": 0.43,
+        "fatigue_p_value": 2.3105828185505533e-06,
+        "mean_sleep_users": 3.459,
+        "mean_sleep_non_users": 3.047,
+        "sleep_p_value": 0.0023361953192228948
+      },
+      "Pinterest": {
+        "user_count": 145,
+        "user_pct": 30.1,
+        "mean_fatigue_users": 3.375,
+        "mean_fatigue_non_users": 3.263,
+        "fatigue_diff": 0.111,
+        "fatigue_p_value": 0.23130743976930035,
+        "mean_sleep_users": 3.414,
+        "mean_sleep_non_users": 3.11,
+        "sleep_p_value": 0.044035708465637216
+      },
+      "Twitter": {
+        "user_count": 131,
+        "user_pct": 27.2,
+        "mean_fatigue_users": 3.267,
+        "mean_fatigue_non_users": 3.308,
+        "fatigue_diff": -0.041,
+        "fatigue_p_value": 0.4565040734476047,
+        "mean_sleep_users": 3.206,
+        "mean_sleep_non_users": 3.2,
+        "sleep_p_value": 0.9738341452112299
+      },
+      "Reddit": {
+        "user_count": 126,
+        "user_pct": 26.2,
+        "mean_fatigue_users": 3.358,
+        "mean_fatigue_non_users": 3.275,
+        "fatigue_diff": 0.083,
+        "fatigue_p_value": 0.4836409019489728,
+        "mean_sleep_users": 3.23,
+        "mean_sleep_non_users": 3.192,
+        "sleep_p_value": 0.745022479126225
+      },
+      "TikTok": {
+        "user_count": 94,
+        "user_pct": 19.5,
+        "mean_fatigue_users": 3.723,
+        "mean_fatigue_non_users": 3.193,
+        "fatigue_diff": 0.53,
+        "fatigue_p_value": 1.5262176444865302e-06,
+        "mean_sleep_users": 3.574,
+        "mean_sleep_non_users": 3.111,
+        "sleep_p_value": 0.005938319755049257
+      }
+    }
+  },
+  "generated_figures": [
+    "01_demographics_and_age_bimodal.png",
+    "02_usage_and_platforms.png",
+    "03_correlation_heatmap.png",
+    "04_fatigue_score_distribution.png",
+    "05_habits_vs_fatigue_boxplots.png",
+    "06_platform_fatigue_comparison.png",
+    "07_model_comparison_roc_pr.png",
+    "08_best_model_diagnostics.png",
+    "09_kmeans_clustering_analysis.png",
+    "10_association_rules_analysis.png",
+    "11_web_app_screenshot.png"
+  ]
+}

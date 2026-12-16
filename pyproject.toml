@@ -1,0 +1,9 @@
+[project]
+name = "digital-fatigue-analyzer"
+version = "0.1.0"
+description = "End-to-end CRISP-DM data mining project analyzing social media habits and digital fatigue."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

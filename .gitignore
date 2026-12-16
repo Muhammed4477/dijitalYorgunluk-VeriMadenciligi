@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE & OS
+.DS_Store
+.vscode/
+.idea/
+
+# Kaggle credentials (never commit secrets)
+kaggle.json
+.env
+
+# Datasets and trained model artifacts (kept local only)
+data/
+models/
+*.joblib
+*.pkl
+
+# Optional large local artifacts
+*.log
