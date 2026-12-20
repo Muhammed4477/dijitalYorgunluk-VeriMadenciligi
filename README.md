@@ -13,14 +13,14 @@
 
 ## Bu Proje Ne İşe Yarıyor?
 
-Gün içinde telefon elimizden düşmüyor; akşam olunca da odaklanmakta zorlanıyor, uykuya geç dalıyor ve kendimizi sebepsizce yorgun hissediyoruz. Çoğu zaman sorun sadece "kaç saat ekrana baktığımız" değil — **işin ortasında bildirimle bölünmek**, **amaçsızca kaydırmak**, **başkalarıyla kıyaslama yapmak** ve **gece yatakta akışta kalmak**.
+Gün içinde fark etmeden saatlerce telefona bakıyoruz; akşam olunca da odaklanmakta zorlanıyor, uykuya geç dalıyor ve kendimizi yorgun hissediyoruz. Çoğu zaman sorun yalnızca ekran başında geçen süre değil — **çalışırken bildirimlerle bölünmek**, **amaçsızca sosyal medyada gezinmek**, **başkalarıyla kendini kıyaslamak** ve **gece geç saatlere kadar ekrana bakmak**.
 
-**DijitalDenge**, sana kuru grafikler göstermek yerine gerçek telefon alışkanlıklarına ayna tutmak için yapıldı:
+**DijitalDenge**, yalnızca karmaşık tablolar göstermek yerine kendi telefon kullanım alışkanlıklarını net biçimde görüp yönetmen için geliştirildi:
 
-1. **Ekran süreni gir (veya CSV/JSON yükle):** iPhone *Ekran Süresi* ya da Android *Dijital Denge* dakikalarını 20 saniyede yaz.
-2. **Kendini gerçek sayılarla gör:** *Odak Pili* skorunu, **yılda kaç tam gününü** sosyal medyada geçirdiğini ve günde 1,5 saat kıssan kaç kitap / spor antrenmanı kazanacağını anında gör.
-3. **Seni en çok neyin yorduğunu öğren:** XGBoost + TreeSHAP, riskini en çok artıran 1–2 alışkanlığını kişiye özel olarak göstersin.
-4. **Somut aksiyon al:** Uygulama süre bütçeni kısarak riskinin kaç puan düştüğünü canlı dene, **7 Günlük Detoks Planını** ve telefon takvimine eklenebilir **`.ics` Odak & Uyku Bloğunu** indir.
+1. **Ekran süreni gir (veya CSV/JSON yükle):** iPhone *Ekran Süresi* ya da Android *Dijital Denge* verilerini 20 saniyede ekle.
+2. **Gerçek etkisini gör:** *Odak Pili* skorunu, **yılda kaç tam gününü** sosyal medyada geçirdiğini ve günde 1,5 saat azaltarak kazanabileceğin kitap / spor süresini anında hesapla.
+3. **Seni en çok neyin yorduğunu öğren:** XGBoost + TreeSHAP, dijital yorgunluk riskini en çok artıran alışkanlıklarını kişiye özel olarak göstersin.
+4. **Somut adım at:** Uygulama süre limitlerini düşürerek riskinin kaç puan azaldığını canlı test et; sana özel **7 Günlük Detoks Planını** ve telefon takvimine eklenebilir **`.ics` Odak & Uyku Bloğunu** indir.
 
 ---
 
