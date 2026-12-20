@@ -134,3 +134,48 @@ def build_full_pipeline(estimator, scale_numeric: bool = True) -> Pipeline:
             ("model", estimator),
         ]
     )
+
+
+ENGINEERED_LABELS_TR: dict[str, str] = {
+    "passive_habit_index": "Pasif & Kompulsif Alışkanlık İndeksi",
+    "social_pressure_index": "Sosyal Baskı & Onay İndeksi",
+    "negative_comparison_flag": "Olumsuz Kıyaslama Duygusu (Bayrak)",
+    "negative_comparison_intensity": "Olumsuz Kıyaslama Yoğunluğu",
+    "shortform_visual_platform_count": "Görsel / Kısa Video Platform Sayısı",
+    "usage_x_distraction": "Ekran Süresi × Dikkat Dağılması",
+    "usage_per_platform": "Platform Başına Günlük Süre",
+}
+
+CAT_VALUE_LABELS_TR: dict[str, str] = {
+    "gender_Female": "Cinsiyet: Kadın",
+    "gender_Male": "Cinsiyet: Erkek",
+    "gender_Other / Non-binary": "Cinsiyet: Diğer",
+    "relationship_status_Single": "İlişki: Bekar",
+    "relationship_status_In a relationship": "İlişki: İlişkisi Var",
+    "relationship_status_Married": "İlişki: Evli",
+    "relationship_status_Divorced": "İlişki: Boşanmış",
+    "occupation_status_University Student": "Üniversite Öğrencisi",
+    "occupation_status_Salaried Worker": "Maaşlı Çalışan",
+    "occupation_status_School Student": "Lise / Okul Öğrencisi",
+    "occupation_status_Retired": "Emekli",
+}
+
+
+def label_transformed_feature_tr(raw_name: str, base_labels_tr: dict[str, str]) -> str:
+    """Convert a ColumnTransformer feature name (num__/cat__/plat__) to clean Turkish."""
+    clean = raw_name
+    for prefix in ("num__", "cat__", "plat__"):
+        if clean.startswith(prefix):
+            clean = clean[len(prefix) :]
+            break
+    if clean in base_labels_tr:
+        return base_labels_tr[clean]
+    if clean in ENGINEERED_LABELS_TR:
+        return ENGINEERED_LABELS_TR[clean]
+    if clean in CAT_VALUE_LABELS_TR:
+        return CAT_VALUE_LABELS_TR[clean]
+    if clean.startswith("platform_"):
+        plat = clean.replace("platform_", "")
+        display = "YouTube" if plat == "youtube" else "TikTok" if plat == "tiktok" else plat.capitalize()
+        return f"Platform: {display}"
+    return clean

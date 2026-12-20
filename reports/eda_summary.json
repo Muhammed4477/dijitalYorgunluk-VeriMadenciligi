@@ -183,6 +183,102 @@
       "max": 5.0
     }
   },
+  "cohort_breakdowns": {
+    "by_usage_band": [
+      {
+        "band": "Less than an Hour",
+        "label_tr": "< 1 saat",
+        "count": 34,
+        "mean_fatigue": 2.147,
+        "high_risk_pct": 5.9,
+        "mean_sleep_issues": 2.56
+      },
+      {
+        "band": "Between 1 and 2 hours",
+        "label_tr": "1–2 saat",
+        "count": 70,
+        "mean_fatigue": 2.862,
+        "high_risk_pct": 22.9,
+        "mean_sleep_issues": 2.87
+      },
+      {
+        "band": "Between 2 and 3 hours",
+        "label_tr": "2–3 saat",
+        "count": 101,
+        "mean_fatigue": 3.21,
+        "high_risk_pct": 43.6,
+        "mean_sleep_issues": 3.12
+      },
+      {
+        "band": "Between 3 and 4 hours",
+        "label_tr": "3–4 saat",
+        "count": 93,
+        "mean_fatigue": 3.495,
+        "high_risk_pct": 57.0,
+        "mean_sleep_issues": 3.28
+      },
+      {
+        "band": "Between 4 and 5 hours",
+        "label_tr": "4–5 saat",
+        "count": 67,
+        "mean_fatigue": 3.49,
+        "high_risk_pct": 62.7,
+        "mean_sleep_issues": 3.46
+      },
+      {
+        "band": "More than 5 hours",
+        "label_tr": "5+ saat",
+        "count": 116,
+        "mean_fatigue": 3.703,
+        "high_risk_pct": 63.8,
+        "mean_sleep_issues": 3.45
+      }
+    ],
+    "by_age_group": [
+      {
+        "label_tr": "13–19",
+        "count": 51,
+        "mean_fatigue": 3.415,
+        "high_risk_pct": 52.9,
+        "mean_usage_hours": 3.85
+      },
+      {
+        "label_tr": "20–24",
+        "count": 277,
+        "mean_fatigue": 3.496,
+        "high_risk_pct": 56.3,
+        "mean_usage_hours": 3.92
+      },
+      {
+        "label_tr": "25–29",
+        "count": 58,
+        "mean_fatigue": 3.494,
+        "high_risk_pct": 56.9,
+        "mean_usage_hours": 3.6
+      },
+      {
+        "label_tr": "30–39",
+        "count": 37,
+        "mean_fatigue": 2.725,
+        "high_risk_pct": 21.6,
+        "mean_usage_hours": 2.45
+      },
+      {
+        "label_tr": "40–49",
+        "count": 41,
+        "mean_fatigue": 2.362,
+        "high_risk_pct": 9.8,
+        "mean_usage_hours": 1.9
+      },
+      {
+        "label_tr": "50+",
+        "count": 16,
+        "mean_fatigue": 2.385,
+        "high_risk_pct": 12.5,
+        "mean_usage_hours": 2.16
+      }
+    ]
+  },
   "statistical_tests": {
     "cronbach_alpha_outcome_6items": 0.8271,
     "cronbach_alpha_habit_5items_excl_q16": 0.6989,

@@ -1,4 +1,4 @@
-"""Production inference engine, counterfactual what-if simulator, and rule matcher."""
+"""Production inference engine (XGBoost + TreeSHAP), counterfactual simulator, and rule matcher."""
 
 from __future__ import annotations
 
@@ -9,9 +9,11 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
+from xgboost import DMatrix
 
-from src.config import DAILY_USAGE_TO_HOURS, MODELS_DIR
+from src.config import COL_LABELS_TR, DAILY_USAGE_TO_HOURS, EDA_SUMMARY_PATH, MODELS_DIR
 from src.data_loader import KNOWN_PLATFORMS
+from src.features import label_transformed_feature_tr
 
 
 @dataclass
@@ -53,11 +55,21 @@ class UserProfileInput:
 
 
 class DigitalFatigueEngine:
-    """Loads saved ML artifacts and produces live risk, persona, rule, and action insights."""
+    """Loads saved ML artifacts (XGBoost primary + CV champions) for live inference and XAI."""
 
     def __init__(self) -> None:
-        self.classifier = joblib.load(MODELS_DIR / "best_classifier.joblib")
-        self.regressor = joblib.load(MODELS_DIR / "best_regressor.joblib")
+        self.best_classifier = joblib.load(MODELS_DIR / "best_classifier.joblib")
+        self.best_regressor = joblib.load(MODELS_DIR / "best_regressor.joblib")
+
+        xgb_cls_path = MODELS_DIR / "xgb_classifier.joblib"
+        xgb_reg_path = MODELS_DIR / "xgb_regressor.joblib"
+        self.xgb_classifier = joblib.load(xgb_cls_path) if xgb_cls_path.exists() else self.best_classifier
+        self.xgb_regressor = joblib.load(xgb_reg_path) if xgb_reg_path.exists() else self.best_regressor
+
+        # Default active production models: XGBoost
+        self.classifier = self.xgb_classifier
+        self.regressor = self.xgb_regressor
+
         self.kmeans_bundle = joblib.load(MODELS_DIR / "kmeans_persona.joblib")
 
         with open(MODELS_DIR / "model_metrics.json", encoding="utf-8") as f:
@@ -66,6 +78,11 @@ class DigitalFatigueEngine:
             self.clustering_summary = json.load(f)
         with open(MODELS_DIR / "association_rules.json", encoding="utf-8") as f:
             self.association_data = json.load(f)
+        if EDA_SUMMARY_PATH.exists():
+            with open(EDA_SUMMARY_PATH, encoding="utf-8") as f:
+                self.eda_summary = json.load(f)
+        else:
+            self.eda_summary = {}
 
         # Quick lookup for cluster summaries by cluster_id
         self.cluster_by_id = {
@@ -77,30 +94,77 @@ class DigitalFatigueEngine:
             key=lambda c: c["external_mean_fatigue_score"],
         )
 
+    def _resolve_models(self, engine_mode: str = "xgboost") -> tuple[Any, Any, str, str]:
+        if engine_mode == "champion":
+            return (
+                self.best_classifier,
+                self.best_regressor,
+                self.model_metrics["classification"]["best_model"],
+                self.model_metrics["regression"]["best_model"],
+            )
+        return (
+            self.xgb_classifier,
+            self.xgb_regressor,
+            "XGBoost",
+            "XGBoost Regressor",
+        )
+
     @staticmethod
     def _risk_band(probability: float) -> dict[str, str]:
         if probability < 0.35:
             return {
                 "label": "Düşük Risk",
                 "tone": "low",
-                "color": "#2A7B6F",
-                "bg": "#EAF4F2",
+                "color": "#059669",
+                "bg": "#ECFDF5",
                 "note": "Mevcut kullanım kalıplarınız dengeli bir dijital yük profiliyle örtüşüyor.",
             }
         if probability < 0.65:
             return {
                 "label": "Orta Risk",
                 "tone": "medium",
-                "color": "#B67618",
-                "bg": "#FDF5E6",
+                "color": "#D97706",
+                "bg": "#FFFBEB",
                 "note": "Bazı alışkanlıklarınız odaklanma ve uyku kalitenizi zorlamaya başlamış olabilir.",
             }
         return {
             "label": "Yüksek Risk",
             "tone": "high",
-            "color": "#B84038",
-            "bg": "#FBECEB",
+            "color": "#DC2626",
+            "bg": "#FEF2F2",
             "note": "Alışkanlık profiliniz yüksek dijital yorgunluk ve dikkat bölünmesi grubuyla güçlü biçimde örtüşüyor.",
+        }
+
+    def explain_user_shap(self, df_row: pd.DataFrame, top_k: int = 8) -> dict[str, Any]:
+        """Compute exact per-user TreeSHAP log-odds contributions from the XGBoost classifier."""
+        fe = self.xgb_classifier.named_steps["feature_engineer"]
+        prep = self.xgb_classifier.named_steps["preprocessor"]
+        xgb_model = self.xgb_classifier.named_steps["model"]
+
+        X_trans = prep.transform(fe.transform(df_row))
+        feat_names = list(prep.get_feature_names_out())
+
+        dmat = DMatrix(X_trans, feature_names=feat_names)
+        contribs = xgb_model.get_booster().predict(dmat, pred_contribs=True)[0]
+        shap_vals = contribs[:-1]
+        base_val = float(contribs[-1])
+
+        rows = []
+        for fname, val in zip(feat_names, shap_vals):
+            if abs(float(val)) < 1e-4:
+                continue
+            rows.append(
+                {
+                    "feature": fname,
+                    "label_tr": label_transformed_feature_tr(fname, COL_LABELS_TR),
+                    "shap_value": round(float(val), 4),
+                    "direction": "risk_up" if float(val) > 0 else "risk_down",
+                }
+            )
+        rows.sort(key=lambda x: abs(x["shap_value"]), reverse=True)
+        return {
+            "base_value_log_odds": round(base_val, 4),
+            "top_factors": rows[:top_k],
         }
 
     def _user_active_items(self, df_row: pd.DataFrame) -> set[str]:
@@ -142,9 +206,14 @@ class DigitalFatigueEngine:
         return matched
 
     def _compute_counterfactual_actions(
-        self, df_row: pd.DataFrame, base_proba: float, base_score: float
+        self,
+        df_row: pd.DataFrame,
+        base_proba: float,
+        base_score: float,
+        clf: Any,
+        reg: Any,
     ) -> list[dict[str, Any]]:
-        """Simulate realistic single-habit improvements on the trained models."""
+        """Simulate realistic single-habit improvements on the active trained models."""
         r = df_row.iloc[0]
         candidates: list[dict[str, Any]] = []
 
@@ -199,8 +268,8 @@ class DigitalFatigueEngine:
                 continue
             cf_df = df_row.copy()
             cf_df[col] = target_val
-            new_proba = float(self.classifier.predict_proba(cf_df)[0, 1])
-            new_score = float(np.clip(self.regressor.predict(cf_df)[0], 1.0, 5.0))
+            new_proba = float(clf.predict_proba(cf_df)[0, 1])
+            new_score = float(np.clip(reg.predict(cf_df)[0], 1.0, 5.0))
             proba_drop = (base_proba - new_proba) * 100.0
             score_drop = base_score - new_score
             if proba_drop > 0.3 or score_drop > 0.03:
@@ -222,8 +291,8 @@ class DigitalFatigueEngine:
             cf_df = df_row.copy()
             cf_df["platform_tiktok"] = 0
             cf_df["platform_count"] = max(int(r["platform_count"]) - 1, 1)
-            new_proba = float(self.classifier.predict_proba(cf_df)[0, 1])
-            new_score = float(np.clip(self.regressor.predict(cf_df)[0], 1.0, 5.0))
+            new_proba = float(clf.predict_proba(cf_df)[0, 1])
+            new_score = float(np.clip(reg.predict(cf_df)[0], 1.0, 5.0))
             proba_drop = (base_proba - new_proba) * 100.0
             score_drop = base_score - new_score
             if proba_drop > 0.3 or score_drop > 0.03:
@@ -243,12 +312,13 @@ class DigitalFatigueEngine:
         candidates.sort(key=lambda x: (x["proba_drop_pct"], x["score_drop"]), reverse=True)
         return candidates[:3]
 
-    def predict(self, profile: UserProfileInput) -> dict[str, Any]:
-        """Run full inference: classification risk, continuous score, persona, rules, actions."""
+    def predict(self, profile: UserProfileInput, engine_mode: str = "xgboost") -> dict[str, Any]:
+        """Run full inference: XGBoost/Champion risk, score, persona, TreeSHAP, rules, actions."""
         df_row = profile.to_dataframe()
+        clf, reg, cls_name, reg_name = self._resolve_models(engine_mode)
 
-        proba = float(self.classifier.predict_proba(df_row)[0, 1])
-        score = float(np.clip(self.regressor.predict(df_row)[0], 1.0, 5.0))
+        proba = float(clf.predict_proba(df_row)[0, 1])
+        score = float(np.clip(reg.predict(df_row)[0], 1.0, 5.0))
 
         km_features = self.kmeans_bundle["features"]
         cluster_id = int(self.kmeans_bundle["pipeline"].predict(df_row[km_features])[0])
@@ -256,9 +326,13 @@ class DigitalFatigueEngine:
 
         risk_band = self._risk_band(proba)
         matched_rules = self._match_rules(df_row)
-        actions = self._compute_counterfactual_actions(df_row, proba, score)
+        actions = self._compute_counterfactual_actions(df_row, proba, score, clf, reg)
+        shap_info = self.explain_user_shap(df_row)
 
         return {
+            "engine_mode": engine_mode,
+            "classifier_name": cls_name,
+            "regressor_name": reg_name,
             "risk_probability": round(proba, 4),
             "risk_probability_pct": round(proba * 100.0, 1),
             "predicted_fatigue_score": round(score, 2),
@@ -268,6 +342,7 @@ class DigitalFatigueEngine:
             "user_habits": {
                 k: float(df_row.iloc[0][k]) for k in km_features
             },
+            "shap_explanation": shap_info,
             "matched_rules": matched_rules,
             "recommended_actions": actions,
         }

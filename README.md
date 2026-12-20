@@ -1,22 +1,23 @@
 # Dijital Yorgunluk Madenciliği: Sosyal Medya Alışkanlıkları ve Risk Analizörü
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-1D4D4F?style=flat-square)
-![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Pipeline-2A7B6F?style=flat-square)
-![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-455A64?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.11%2B-5B4CE6?style=flat-square)
+![XGBoost](https://img.shields.io/badge/XGBoost-TreeSHAP%20XAI-4F46E5?style=flat-square)
+![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Pipeline-10B981?style=flat-square)
+![Streamlit](https://img.shields.io/badge/Streamlit-SaaS%20Dashboard-3B82F6?style=flat-square)
 ![Course](https://img.shields.io/badge/Ders-Veri%20Madencili%C4%9Fi-1F4E79?style=flat-square)
 ![Methodology](https://img.shields.io/badge/Methodology-CRISP--DM-1F4E79?style=flat-square)
-![Tests](https://img.shields.io/badge/Pytest-8%2F8%20Passing-2A7B6F?style=flat-square)
+![Tests](https://img.shields.io/badge/Pytest-9%2F9%20Passing-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-646B70?style=flat-square)
 
 > **Akademik Bağlam:** Bu proje, **Üniversite Veri Madenciliği dersi** kapsamında geliştirilmiş uçtan uca bir veri madenciliği uygulamasıdır.
 
-Gerçek anket verisine (`n = 481`) dayanan, **CRISP-DM** metodolojisiyle uçtan uca geliştirilmiş ve interaktif web arayüzüyle canlıya alınmış bir **Veri Madenciliği** projesidir. Günlük sosyal medya ve teknolojik cihaz kullanım alışkanlıklarından **dijital yorgunluk riskini tahmin eder**, kullanıcıyı **gözetimsiz davranış profiline (K-Means)** yerleştirir, **gerçek veri birliktelik kurallarını (FP-Growth)** eşleştirir ve **model tabanlı karşı-olgusal (What-If) eylem planı** sunar.
+Gerçek anket verisine (`n = 481`) dayanan, **CRISP-DM** metodolojisiyle uçtan uca geliştirilmiş ve **XGBoost + Exact TreeSHAP** destekli modern 5 bölümlü SaaS analitik arayüzüyle canlıya alınmış bir **Veri Madenciliği** projesidir. Günlük sosyal medya ve teknolojik cihaz kullanım alışkanlıklarından **dijital yorgunluk riskini tahmin eder**, **kişiye özel canlı TreeSHAP karar katkıları** sunar, kullanıcıyı **gözetimsiz davranış profiline (K-Means)** yerleştirir, **gerçek veri birliktelik kurallarını (FP-Growth)** eşleştirir ve **model tabanlı karşı-olgusal (What-If) eylem planı** üretir.
 
 ---
 
 ## Uygulama Önizlemesi
 
-Editoryal ve klinik sadelikte tasarlanan web arayüzü, standart yapay zeka şablonlarından farklı olarak yüksek okunabilirlik, tek bakışta KPI özeti, Dengeli Grup kıyaslamalı Dumbbell grafiği ve canlı karşı-olgusal simülasyon sunar:
+Modern SaaS analitik paneli mimarisinde tasarlanan 5 bölümlü web arayüzü (`Genel bakış`, `Risk analizörü`, `Kümeleme`, `Birliktelik`, `Yöntemler`); üst gezinme çubuğu, yönetici KPI kartları, interaktif eğilim ve persona grafikleri, canlı **XGBoost TreeSHAP** açıklamaları, Dengeli Grup kıyaslamalı Dumbbell grafiği ve karşı-olgusal What-If simülatörü sunar:
 
 ![Dijital Yorgunluk Analizörü Web Uygulaması](reports/figures/11_web_app_screenshot.png)
 
@@ -83,8 +84,8 @@ flowchart LR
     A["Ham Anket Verisi<br/>(481 x 21)"] --> B["Deterministik Temizleme<br/>(NaN Korunur)"]
     B --> C["Stratified Split<br/>%80 Eğitim / %20 Test"]
     C --> D["Scikit-Learn Pipeline<br/>HabitFeatureEngineer + Imputer + Scaler/OHE"]
-    D --> E["5-Fold Stratified CV<br/>6 Sınıflandırıcı & 3 Regresyon"]
-    E --> F["Holdout Test Değerlendirme<br/>& Permutation Importance"]
+    D --> E["5-Fold Stratified CV<br/>7 Sınıflandırıcı (XGBoost Dahil) & 4 Regresyon"]
+    E --> F["Holdout Test Değerlendirme<br/>& Exact XGBoost TreeSHAP XAI"]
     B --> G["Gözetimsiz K-Means<br/>(7 Alışkanlık Özelliği)"]
     B --> H["FP-Growth<br/>197 Risk Kuralı"]
     F --> I["Production Inference Engine<br/>(src/predictor.py)"]
@@ -123,25 +124,29 @@ flowchart LR
 ### Sınıflandırma Performansı (`Yüksek Dijital Yorgunluk ≥ 3.5`)
 | Algoritma | 5-Fold CV ROC-AUC | Test ROC-AUC | Test PR-AUC | Test F1 | Test Doğruluk | Brier Skoru |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **SVM (RBF, C=0.1, γ=auto)** *(Kazanan)* | **0.8374 ± 0.0310** | 0.8370 | 0.8270 | 0.7872 | %79.38 | 0.1599 |
+| **SVM (RBF, C=0.1, γ=auto)** *(CV Şampiyonu)* | **0.8374 ± 0.0310** | 0.8370 | 0.8270 | 0.7872 | %79.38 | 0.1599 |
+| **XGBoost (Regularized Hist, d=1, T=150)** *(Üretim Motoru)* | **0.8327 ± 0.0480** | **0.8511** | **0.8403** | 0.7727 | %79.38 | 0.1613 |
 | **Random Forest** | 0.8289 ± 0.0490 | 0.8357 | 0.8167 | 0.7727 | %79.38 | 0.1718 |
-| **Logistic Regression** | 0.8277 ± 0.0277 | **0.8523** | 0.8263 | **0.8043** | **%81.44** | 0.1581 |
+| **Logistic Regression** | 0.8277 ± 0.0277 | 0.8523 | 0.8263 | **0.8043** | **%81.44** | 0.1581 |
 | **Gradient Boosting** | 0.8249 ± 0.0628 | 0.8366 | 0.8245 | 0.7727 | %79.38 | 0.1668 |
 | **MLP Neural Net** | 0.8003 ± 0.0484 | 0.8174 | 0.8122 | 0.7234 | %73.20 | 0.1749 |
-| **Decision Tree** | 0.7972 ± 0.0586 | 0.8732 | 0.8314 | 0.7073 | %75.26 | 0.1474 |
+| **Decision Tree** | 0.7972 ± 0.0586 | **0.8732** | 0.8314 | 0.7073 | %75.26 | **0.1474** |
 
-* **Duyarlılık Testi:** 10 straight-liner kayıt çıkarıldığında (`n = 471`) kazanan model mimarisi 5-Fold Stratified CV'de `0.8292 ± 0.0246` ROC-AUC değerini korumuştur.
+* **XGBoost Üretim ve XAI Avantajı:** Küçük örneklemli tablo verisi için L1/L2 düzenlileştirilmiş (`max_depth=1, n_estimators=150, lr=0.06, reg_lambda=2.0`) **XGBoost**, tüm ağaç/boosting algoritmaları arasında en yüksek 5-Katlı CV skoruna (`0.8327`) ve tüm 7 model arasında en yüksek **Test PR-AUC (`0.8403`)** değerine ulaşmış; ayrıca yerleşik **Exact TreeSHAP** (`pred_contribs=True`) ile her kullanıcıya anlık açıklanabilir karar katkıları sunmaktadır.
+* **XGBoost Global TreeSHAP En Etkili Faktörler:** 1. *Pasif & Kompulsif Alışkanlık İndeksi* (`%22.8`), 2. *Ekran Süresi × Dikkat Dağılması* (`%10.9`), 3. *Olumsuz Kıyaslama Yoğunluğu* (`%10.0`), 4. *Kullanmayınca Huzursuzluk* (`%9.7`), 5. *Sosyal Baskı & Onay İndeksi* (`%8.9`).
+* **Duyarlılık Testi:** 10 straight-liner kayıt çıkarıldığında (`n = 471`) SVM `0.8292 ± 0.0246`, XGBoost ise `0.8242 ± 0.0254` 5-Fold Stratified CV ROC-AUC değerini korumuştur.
 
 ### Sürekli Skor Regresyonu (`1.0 – 5.0`)
 | Algoritma | 5-Fold CV RMSE | Test RMSE | Test MAE | Test R² |
 | :--- | :---: | :---: | :---: | :---: |
-| **Ridge Regression (α=150)** *(Kazanan)* | **0.6888** | **0.6744** | **0.5382** | **0.5274** |
+| **Ridge Regression (α=150)** *(CV Şampiyonu)* | **0.6888** | **0.6744** | **0.5382** | **0.5274** |
+| **XGBoost Regressor** *(Üretim Motoru)* | **0.6915** | 0.6952 | 0.5520 | 0.4978 |
 | **Gradient Boosting Regressor** | 0.7036 | 0.6947 | 0.5555 | 0.4986 |
 | **Random Forest Regressor** | 0.7042 | 0.6866 | 0.5394 | 0.5103 |
 
 ![Algoritma Karşılaştırması ROC ve PR Eğrileri](reports/figures/07_model_comparison_roc_pr.png)
 
-![Kazanan Model Karmaşıklık Matrisi ve Permütasyon Özellik Önemi](reports/figures/08_best_model_diagnostics.png)
+![XGBoost Karmaşıklık Matrisi ve Global TreeSHAP Özellik Önemi](reports/figures/08_best_model_diagnostics.png)
 
 ---
 
@@ -182,32 +187,34 @@ Hiçbir psikolojik çıktı değişkeni kullanılmadan yalnızca 7 alışkanlık
 ```text
 dijitalYorgunluk-VeriMadenciligi/
 ├── .streamlit/
-│   └── config.toml                 # Açık editoryal tema yapılandırması
+│   └── config.toml                 # Modern SaaS indigo tema yapılandırması
 ├── app/
-│   └── streamlit_app.py            # 3 sekmeli interaktif web uygulaması
+│   └── streamlit_app.py            # 5 bölümlü SaaS analitik web uygulaması
 ├── data/                           # (Yerel — .gitignore ile repoda gizli)
 │   ├── raw/smmh.csv                # Ham Kaggle anket verisi (yerelde indirilir)
 │   └── processed/smmh_clean.csv    # Temizlenmiş veri (src.run_all ile üretilir)
 ├── models/                         # (Yerel — .gitignore ile repoda gizli)
-│   ├── best_classifier.joblib      # Eğitilmiş SVM sınıflandırma Pipeline'ı
-│   ├── best_regressor.joblib       # Eğitilmiş Ridge regresyon Pipeline'ı
+│   ├── xgb_classifier.joblib       # Eğitilmiş XGBoost sınıflandırma Pipeline'ı (TreeSHAP)
+│   ├── xgb_regressor.joblib        # Eğitilmiş XGBoost regresyon Pipeline'ı
+│   ├── best_classifier.joblib      # CV şampiyonu sınıflandırma Pipeline'ı (SVM)
+│   ├── best_regressor.joblib       # CV şampiyonu regresyon Pipeline'ı (Ridge)
 │   ├── kmeans_persona.joblib       # K-Means kümeleme Pipeline'ı + persona haritası
-│   ├── model_metrics.json          # Tüm CV ve Holdout test metrikleri
+│   ├── model_metrics.json          # Tüm CV, Holdout test, ROC/PR ve TreeSHAP metrikleri
 │   ├── clustering_summary.json     # K-Means değerlendirme & dışsal doğrulama
 │   ├── association_rules.csv       # En güçlü 50 FP-Growth risk kuralı (tablo)
 │   └── association_rules.json      # 197 FP-Growth risk kuralı (canlı eşleştirme)
 ├── reports/
-│   ├── eda_summary.json            # Ham veri denetimi ve hipotez testleri
-│   └── figures/                    # 11 yüksek çözünürlüklü EDA, model ve UI görseli
+│   ├── eda_summary.json            # Ham veri denetimi, kohort kırılımları ve hipotez testleri
+│   └── figures/                    # 11 yüksek çözünürlüklü EDA, XGBoost ve UI görseli
 ├── src/
 │   ├── config.py                   # Yollar, sütun eşlemeleri ve sabitler
 │   ├── data_loader.py              # Veri yükleme, kalite denetimi ve temizleme
 │   ├── eda.py                      # İstatistiksel testler ve EDA görselleştirmeleri
-│   ├── features.py                 # Sızıntısız HabitFeatureEngineer ve ColumnTransformer
-│   ├── train_classifier.py         # 6 sınıflandırıcı + 3 regresyon eğitimi ve XAI
+│   ├── features.py                 # Sızıntısız HabitFeatureEngineer, etiketleme ve ColumnTransformer
+│   ├── train_classifier.py         # 7 sınıflandırıcı (XGBoost dahil) + 4 regresyon + TreeSHAP XAI
 │   ├── clustering.py               # K-Means segmentasyon ve dışsal doğrulama
 │   ├── association_rules.py        # FP-Growth birliktelik kuralı madenciliği
-│   ├── predictor.py                # Üretim tahmin servisi ve karşı-olgusal öneri motoru
+│   ├── predictor.py                # XGBoost tahmin motoru, canlı TreeSHAP ve What-If simülatörü
 │   └── run_all.py                  # Tek komutla tüm analizi yeniden üreten giriş noktası
 ├── tests/
 │   ├── test_data_loader.py         # Veri kalitesi ve sızıntı koruma testleri

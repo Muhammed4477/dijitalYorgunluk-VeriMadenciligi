@@ -60,6 +60,8 @@ def test_feature_engineer_stateless_transformation():
 def test_saved_models_single_user_inference_with_missing_age():
     clf = joblib.load(MODELS_DIR / "best_classifier.joblib")
     reg = joblib.load(MODELS_DIR / "best_regressor.joblib")
+    xgb_clf = joblib.load(MODELS_DIR / "xgb_classifier.joblib")
+    xgb_reg = joblib.load(MODELS_DIR / "xgb_regressor.joblib")
     km_bundle = joblib.load(MODELS_DIR / "kmeans_persona.joblib")
 
     sample = pd.DataFrame(
@@ -92,11 +94,25 @@ def test_saved_models_single_user_inference_with_missing_age():
 
     proba = float(clf.predict_proba(sample)[0, 1])
     score = float(np.clip(reg.predict(sample)[0], 1.0, 5.0))
+    xgb_proba = float(xgb_clf.predict_proba(sample)[0, 1])
+    xgb_score = float(np.clip(xgb_reg.predict(sample)[0], 1.0, 5.0))
     cluster_id = int(km_bundle["pipeline"].predict(sample[km_bundle["features"]])[0])
 
     assert 0.0 <= proba <= 1.0
     assert 1.0 <= score <= 5.0
+    assert 0.0 <= xgb_proba <= 1.0
+    assert 1.0 <= xgb_score <= 5.0
     assert cluster_id in km_bundle["persona_map"]
+
+
+def test_xgboost_metrics_and_treeshap_artifacts():
+    with open(MODELS_DIR / "model_metrics.json", encoding="utf-8") as f:
+        metrics = json.load(f)
+    assert "XGBoost" in metrics["classification"]["models"]
+    assert "XGBoost Regressor" in metrics["regression"]["models"]
+    xgb_xai = metrics["classification"]["xgboost_xai"]
+    assert len(xgb_xai["global_shap_top12"]) >= 10
+    assert xgb_xai["global_shap_top12"][0]["mean_abs_shap"] > 0.0
 
 
 def test_association_rules_integrity():

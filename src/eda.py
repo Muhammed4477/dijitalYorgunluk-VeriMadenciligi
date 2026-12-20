@@ -523,6 +523,48 @@ def run_eda() -> dict[str, Any]:
     _plot_habits_vs_fatigue(df_clean, stat_tests)
     _plot_platform_comparison(stat_tests)
 
+    # Cohort breakdowns for interactive dashboard trend charts (100% empirical)
+    usage_labels_short = {
+        "Less than an Hour": "< 1 saat",
+        "Between 1 and 2 hours": "1–2 saat",
+        "Between 2 and 3 hours": "2–3 saat",
+        "Between 3 and 4 hours": "3–4 saat",
+        "Between 4 and 5 hours": "4–5 saat",
+        "More than 5 hours": "5+ saat",
+    }
+    usage_breakdown = []
+    for band in DAILY_USAGE_ORDER:
+        sub = df_clean[df_clean["daily_usage_band"] == band]
+        if len(sub) > 0:
+            usage_breakdown.append(
+                {
+                    "band": band,
+                    "label_tr": usage_labels_short[band],
+                    "count": int(len(sub)),
+                    "mean_fatigue": round(float(sub["digital_fatigue_score"].mean()), 3),
+                    "high_risk_pct": round(float(sub["high_digital_fatigue"].mean() * 100), 1),
+                    "mean_sleep_issues": round(float(sub["sleep_issues"].mean()), 2),
+                }
+            )
+
+    age_valid = df_clean.dropna(subset=["age"]).copy()
+    age_bins = [0, 19, 24, 29, 39, 49, 120]
+    age_labels = ["13–19", "20–24", "25–29", "30–39", "40–49", "50+"]
+    age_valid["age_group"] = pd.cut(age_valid["age"], bins=age_bins, labels=age_labels)
+    age_breakdown = []
+    for lbl in age_labels:
+        sub = age_valid[age_valid["age_group"] == lbl]
+        if len(sub) > 0:
+            age_breakdown.append(
+                {
+                    "label_tr": lbl,
+                    "count": int(len(sub)),
+                    "mean_fatigue": round(float(sub["digital_fatigue_score"].mean()), 3),
+                    "high_risk_pct": round(float(sub["high_digital_fatigue"].mean() * 100), 1),
+                    "mean_usage_hours": round(float(sub["daily_usage_hours"].mean()), 2),
+                }
+            )
+
     summary = {
         "raw_audit": audit,
         "cleaned_shape": {"rows": int(df_clean.shape[0]), "cols": int(df_clean.shape[1])},
@@ -539,6 +581,10 @@ def run_eda() -> dict[str, Any]:
             "low_moderate_pct": round(float((df_clean["high_digital_fatigue"] == 0).mean() * 100), 2),
         },
         "descriptive_stats": desc.to_dict(orient="index"),
+        "cohort_breakdowns": {
+            "by_usage_band": usage_breakdown,
+            "by_age_group": age_breakdown,
+        },
         "statistical_tests": stat_tests,
         "generated_figures": sorted([p.name for p in FIGURES_DIR.glob("*.png")]),
     }
