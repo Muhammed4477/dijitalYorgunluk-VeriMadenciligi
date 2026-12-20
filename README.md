@@ -6,20 +6,24 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-SaaS%20Dashboard-3B82F6?style=flat-square)
 ![Course](https://img.shields.io/badge/Ders-Veri%20Madencili%C4%9Fi-1F4E79?style=flat-square)
 ![Methodology](https://img.shields.io/badge/Methodology-CRISP--DM-1F4E79?style=flat-square)
-![Tests](https://img.shields.io/badge/Pytest-9%2F9%20Passing-10B981?style=flat-square)
+![Tests](https://img.shields.io/badge/Pytest-11%2F11%20Passing-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-646B70?style=flat-square)
 
-> **Akademik Bağlam:** Bu proje, **Üniversite Veri Madenciliği dersi** kapsamında geliştirilmiş uçtan uca bir veri madenciliği uygulamasıdır.
+> **Akademik Bağlam:** Bu proje, **Üniversite Veri Madenciliği dersi** kapsamında geliştirilmiş uçtan uca bir veri madenciliği ve dijital denge uygulamasıdır.
 
-Gerçek anket verisine (`n = 481`) dayanan, **CRISP-DM** metodolojisiyle uçtan uca geliştirilmiş ve **XGBoost + Exact TreeSHAP** destekli modern 5 bölümlü SaaS analitik arayüzüyle canlıya alınmış bir **Veri Madenciliği** projesidir. Günlük sosyal medya ve teknolojik cihaz kullanım alışkanlıklarından **dijital yorgunluk riskini tahmin eder**, **kişiye özel canlı TreeSHAP karar katkıları** sunar, kullanıcıyı **gözetimsiz davranış profiline (K-Means)** yerleştirir, **gerçek veri birliktelik kurallarını (FP-Growth)** eşleştirir ve **model tabanlı karşı-olgusal (What-If) eylem planı** üretir.
+Gerçek anket verisine (`n = 481`) dayanan, **CRISP-DM** metodolojisiyle uçtan uca geliştirilmiş ve **XGBoost + Exact TreeSHAP** destekli, günlük hayatta doğrudan kullanılabilir bir **Dijital Denge & Ekran Süresi Stüdyosu**dur. Kullanıcılar telefonlarındaki **iPhone Ekran Süresi / Android Dijital Denge** dakikalarını veya CSV/JSON kayıtlarını girerek:
+- **Zihinsel Pil (Odak Pili)** skorunu ve **XGBoost yüksek yorgunluk riskini** anında görür,
+- Yılda **kaç tam gününü ekranda geçirdiğini** ve günde 1,5–2 saat kısarak **kaç kitap / spor antrenmanı / dil seviyesi** kazanabileceğini hesaplar,
+- Canlı **Exact TreeSHAP** ile kendisini en çok yoran alışkanlığı keşfeder,
+- Uygulama süre bütçesini simüle edip **kişiselleştirilmiş 7 Günlük Detoks Planı** ile telefon takvimine eklenebilir **`.ics` Odak & Uyku Bloğu** indirir.
 
 ---
 
 ## Uygulama Önizlemesi
 
-Modern SaaS analitik paneli mimarisinde tasarlanan 5 bölümlü web arayüzü (`Genel bakış`, `Risk analizörü`, `Kümeleme`, `Birliktelik`, `Yöntemler`); üst gezinme çubuğu, yönetici KPI kartları, interaktif eğilim ve persona grafikleri, canlı **XGBoost TreeSHAP** açıklamaları, Dengeli Grup kıyaslamalı Dumbbell grafiği ve karşı-olgusal What-If simülatörü sunar:
+Gece Petrol Yeşili / Okyanus Turkuazı atmosferik gradyan, 3 katmanlı cam **Odak Pili** kartı, 24 saatlik dikey spektrum grafiği ve yüzen beyaz Bento kartlarıyla tasarlanan 5 bölümlü arayüz (`Panel`, `Ekran Süresi`, `Risk & Test`, `Detoks Planı`, `Bilim & XGBoost`):
 
-![Dijital Yorgunluk Analizörü Web Uygulaması](reports/figures/11_web_app_screenshot.png)
+![DijitalDenge Web Uygulaması](reports/figures/11_web_app_screenshot.png)
 
 ---
 
@@ -187,9 +191,9 @@ Hiçbir psikolojik çıktı değişkeni kullanılmadan yalnızca 7 alışkanlık
 ```text
 dijitalYorgunluk-VeriMadenciligi/
 ├── .streamlit/
-│   └── config.toml                 # Modern SaaS indigo tema yapılandırması
+│   └── config.toml                 # Okyanus Turkuazı dijital denge tema yapılandırması
 ├── app/
-│   └── streamlit_app.py            # 5 bölümlü SaaS analitik web uygulaması
+│   └── streamlit_app.py            # 5 bölümlü DijitalDenge & Ekran Süresi web uygulaması
 ├── data/                           # (Yerel — .gitignore ile repoda gizli)
 │   ├── raw/smmh.csv                # Ham Kaggle anket verisi (yerelde indirilir)
 │   └── processed/smmh_clean.csv    # Temizlenmiş veri (src.run_all ile üretilir)
@@ -215,11 +219,13 @@ dijitalYorgunluk-VeriMadenciligi/
 │   ├── clustering.py               # K-Means segmentasyon ve dışsal doğrulama
 │   ├── association_rules.py        # FP-Growth birliktelik kuralı madenciliği
 │   ├── predictor.py                # XGBoost tahmin motoru, canlı TreeSHAP ve What-If simülatörü
+│   ├── screen_time.py              # Ekran Süresi (CSV/JSON) bağlantısı, hayat etkisi ve .ics detoks planlayıcı
 │   └── run_all.py                  # Tek komutla tüm analizi yeniden üreten giriş noktası
 ├── tests/
 │   ├── test_data_loader.py         # Veri kalitesi ve sızıntı koruma testleri
-│   ├── test_modeling.py            # Özellik mühendisliği ve kaydedilmiş model testleri
-│   └── test_predictor.py           # Tahmin motoru ve Streamlit AppTest UI testi
+│   ├── test_modeling.py            # Özellik mühendisliği, XGBoost ve TreeSHAP testleri
+│   ├── test_predictor.py           # Tahmin motoru ve 5 sayfalık Streamlit AppTest UI testi
+│   └── test_screen_time.py         # Ekran Süresi ayrıştırma, hayat etkisi ve .ics takvim testleri
 ├── pyproject.toml
 ├── requirements.txt
 ├── LICENSE

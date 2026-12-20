@@ -62,7 +62,7 @@ def test_streamlit_app_all_pages_render_cleanly():
     assert not at.exception
 
     # Navigate across all 5 top-bar views and assert zero runtime errors
-    for page_key in ("analyzer", "clustering", "rules", "methods", "overview"):
+    for page_key in ("screentime", "analyzer", "detox", "science", "panel"):
         at.session_state["active_page"] = page_key
         at.run()
         assert not at.exception
